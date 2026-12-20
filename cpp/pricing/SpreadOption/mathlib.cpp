@@ -6,7 +6,10 @@
 #include "mathlib.h"
 
 #define EPS 1.2e-7
+
+#ifndef PI
 #define PI 3.14159265358979323846264338327950288419716939937510582097
+#endif
 
 using namespace std;
 

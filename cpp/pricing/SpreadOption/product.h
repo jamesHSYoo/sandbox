@@ -13,6 +13,7 @@ public:
     
 public:
     CProduct();
+    CProduct(string option_type, double strike, double maturity);
     CProduct(string option_type, double strike, double maturity, double correlation);
 
     ~CProduct();
