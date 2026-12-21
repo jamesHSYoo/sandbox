@@ -41,7 +41,7 @@ void CPrice::spread_option_price(CIndex &index1, CIndex &index2,
     F = S2*exp(-q2*T)/(S2*exp(-q2*T) + X*exp(-r*T));
     sigma = sqrt(sigma1 * sigma1 + pow((sigma2*F), 2) - 2*rho * sigma1 * sigma2 * F);
     S = S1 * exp(-q1 * T)/(S2 * exp(-q2 * T) + X * exp(-r * T));
-    d1 = ( log(S) * 0.5 * sigma * sigma * T )/( sigma * sqrt(T));
+    d1 = ( log(S) + 0.5 * sigma * sigma * T )/( sigma * sqrt(T));
     d2 = d1 - sigma * sqrt(T);
     iop = -1;
     if(option_type == "call" || option_type == "Call" ) iop = 1;

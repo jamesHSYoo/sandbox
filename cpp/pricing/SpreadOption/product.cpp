@@ -9,6 +9,12 @@ CProduct::CProduct()
     m_maturity = 1.0;
     m_option_type = "call";
 }
+CProduct::CProduct(string option_type, double strike, double maturity)
+{
+m_strike = strike;
+m_maturity = maturity;
+m_option_type = option_type;
+}
 CProduct::CProduct(string option_type, double strike, double maturity, double correlation)
 {
 m_strike = strike;
