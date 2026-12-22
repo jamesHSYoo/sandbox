@@ -159,3 +159,88 @@ void CPrice::binomial_tree_spread_option_price(CIndex &index1, CIndex &index2, C
     delete[] Sp1;
     delete[] Sp2;
 }
+void CPrice::trinomial_tree_spread_option_price(CIndex &index1, CIndex &index2, CYield &yield, CProduct &product, int n_step){
+    string optiontype= product.m_option_type;
+    double rho = product.m_correlation;
+    double X = product.m_strike;
+    double T = product.m_maturity;
+    double S1 = index1.m_spot;
+    double q1 = index1.m_dividend;
+    double sigma1 = index1.m_vol;
+    double S2 = index2.m_spot;
+    double q2 = index2.m_dividend;
+    double sigma2 = index2.m_vol;
+    double r = yield.m_riskfree;
+
+    int i, j, k, nstep, iop;
+    double dx1, dx2, nu1, nu2, p1, p2, p3, p4, p5;
+    double dfactor, dt;
+
+    dt = T/n_step;
+    dx1 = sigma1 * sqrt(3.0*dt) ;
+    dx2 = sigma2 * sqrt(3.0*dt);
+
+    nu1 = r - q1 - 0.5 * sigma1 * sigma1;
+    nu2 = r - q2 - 0.5 * sigma2 * sigma2;
+    nstep = 2*n_step+1;
+
+    double *Sp1, *Sp2, **CV;
+    Sp1 = new double[nstep];
+    Sp2 = new double[nstep];
+    CV = new double*[nstep];
+    for(i=0; i<nstep; i++) CV[i] = new double[nstep];
+    
+    // Tree 주가 생성
+    Sp1[0] = S1*exp(n_step*dx1);
+    Sp2[0] = S2*exp(n_step*dx2);
+    for(i=1; i<nstep; i++){
+        Sp1[i] = Sp1[i-1]*exp(-dx1);
+        Sp2[i] = Sp2[i-1]*exp(-dx2);
+    }
+
+    double f1, f2, f3, f4, f5, f6;
+    f1 = nu1 * dt / dx1;
+    f2 = nu2 * dt / dx2;
+    f3 = sigma1 * sigma1 * dt / (dx1 * dx1);
+    f4 = nu1 * nu1 * dt * dt / (dx1 * dx1);
+    f5 = rho * sigma1 * sigma2 * dt / (dx1 * dx2);
+    f6 = nu1 * nu2 * dt * dt / (dx1 * dx2);
+    
+
+    p1 = 0.25*(f1 + f2 + f3 + f4 + f5 + f6); // s1 up, s2 up
+    p2 = 0.25*(f1 - f2 + f3 + f4 - f5 - f6);// sl up, s2 down
+    p3 = 0.25*(-f1 - f2 + f3 + f4 + f5 + f6); // s1 down, s2 down
+    p4 = 0.25*(-f1 + f2 + f3 + f4 - f5 - f6); // s1 down, s2 up
+    p5 = 1.0 - f3 - f4; // s1 middle, s2 middle
+
+    iop = -1;
+    if(optiontype == "Call" || optiontype == "call" ) iop= 1;
+    // 만기시점 옵션 Payoff
+    for(i = 0; i<nstep; i++){
+        for(j=0; j<nstep; j++){
+            CV[i][j] = max(iop*((Sp1[i]-Sp2[j]) - X), 0.0);
+        }
+    }
+
+    dfactor = exp(-r * dt);
+
+    // T r e e 의 만 기 에 서 부 터 B a c k w a r d I n d u c t i o n 실 행 하 여 현 재 가 치 계 산
+    for(i=n_step-1; i>=0; i--){
+        for(j=0; j<2*i+1; j++){
+            for(k=0; k<2*i+1; k++){
+                CV[j][k] = (p1*CV[j][k] + p2*CV[j][k+2] + p3*CV[j+2][k+2]
+                     + p4*CV[j+2][k] + p5*CV[j+1][k+1])*dfactor;
+            }
+        }
+    }
+
+    m_price = CV[0][0]; // 옵션의 현재가치
+    for(i = 0 ; i < nstep ; i++) delete[] CV[i];
+    delete[] CV;
+    delete[] Sp1;
+    delete[] Sp2;
+}
+
+
+
+    

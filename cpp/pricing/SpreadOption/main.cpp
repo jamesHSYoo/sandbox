@@ -44,10 +44,8 @@ int main(){
     price.binomial_tree_spread_option_price(index1, index2, yield, soption, n_step);
     cout << "Binomial Tree에 의한 옵션가치 : " << price.m_price << endl;
 
-    //price.binomial_tree_spread_option_price(index1, index2, yield, soption, n_step);
-    //cout<<"Binomial Tree에 의한 옵션가격: "<<price.m_price<<endl;
-    //price.trinomial_tree_spread_option_price(index1, index2, yield, soption, n_step);
-    //cout<<"Trinomial Tree에 의한 옵션가격: "<<price.m_price<<endl;
+    price.trinomial_tree_spread_option_price(index1, index2, yield, soption, n_step);
+    cout<<"Trinomial Tree에 의한 옵션가격: "<<price.m_price<<endl;
     //price.imlicit_fdm_spread_option_price(index1, index2, yield, soption, n_step, n_spot);
     //cout<<"Implicit FDM에 의한 옵션가격: "<<price.m_price << endl;
 }
